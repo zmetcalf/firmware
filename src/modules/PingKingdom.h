@@ -1,20 +1,18 @@
 #pragma once
 
-#include "MeshModule.h"
+#include "SinglePortModule.h"
 #include "concurrency/OSThread.h"
 #include "configuration.h"
-#include <Arduino.h>
-#include <functional>
 
-class PingKingdomModule : private concurrency::OSThread
+class PingKingdomModule : public SinglePortModule, private concurrency::OSThread
 {
-    bool firstTime = 1;
+    bool firstTime = true;
 
   public:
     PingKingdomModule();
 
   protected:
-    unsigned int my_interval = 10000; // interval in millisconds
+    virtual bool wantPacket(const meshtastic_MeshPacket *p) override { return false; }
     virtual int32_t runOnce() override;
 };
 
