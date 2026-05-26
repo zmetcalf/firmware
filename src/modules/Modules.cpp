@@ -1,4 +1,5 @@
 #include "configuration.h"
+#include "MessageRelay.h"
 #if !MESHTASTIC_EXCLUDE_INPUTBROKER
 #include "buzz/BuzzerFeedbackThread.h"
 #include "modules/SystemCommandsModule.h"
@@ -263,4 +264,5 @@ void setupModules()
     // NOTE! This module must be added LAST because it likes to check for replies from other modules and avoid sending extra
     // acks
     routingModule = new RoutingModule();
+    messageRelay = new MessageRelay();
 }
