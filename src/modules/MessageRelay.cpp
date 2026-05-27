@@ -5,9 +5,8 @@
 #include "toolz_socket.h"
 #include "ArduinoJson.h"
 #include "secrets.h"
-
-#if HAS_WIFI && !defined(ARCH_PORTDUINO)
-#include <WiFi.h>
+#if HAS_WIFI && !defined(ARCH_PORTDUINO) || defined(MESHTASTIC_EXCLUDE_WIFI)
+#include "mesh/wifi/WiFiAPClient.h"
 #endif
 
 MessageRelay *messageRelay;
@@ -50,18 +49,20 @@ int32_t MessageRelay::runOnce()
 {
 #if HAS_WIFI && !defined(ARCH_PORTDUINO)
     if (firstRun) {
-        websocket.init({WS_HOST, WS_PORT, WS_PATH}, [](const char *message) {
+        websocket.init({.url = WS_HOST, .port = WS_PORT, .path = WS_PATH}, [](const char *message) {
             LOG_INFO("MessageRelay: Received message from WebSocket: %s", message);
         });
         firstRun = false;
-        LOG_INFO("MessageRelay: Starting up, checking WiFi status...");
+        LOG_INFO("MessageRelay: WebSocket initialized");
     }
+
     if (WiFi.status() != WL_CONNECTED) {
-        wsDisconnect();
+        LOG_INFO("MessageRelay: WiFi not connected, cannot relay messages");
         return 2000; // retry in 2 s
     }
 
     websocket.run();
+    LOG_DEBUG("MessageRelay: WebSocket status — %s", ToolzSocket::webSocket.isConnected() ? "connected" : "disconnected");
     return 100; // poll every 100 ms
 #else
     return 60000; // no WiFi on this platform

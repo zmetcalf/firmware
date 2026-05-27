@@ -31,9 +31,8 @@ class MessageRelay : public SinglePortModule, private concurrency::OSThread
     void wsDisconnect();
     bool wsSend(const char *buf, size_t len);
     bool wsIsConnected();
+    bool firstRun = true; // Only call wsInit() once, when WiFi first comes up.
     // -------------------------------------------------------------------------
-
-    bool firstRun = true;
 };
 
 extern MessageRelay *messageRelay;
